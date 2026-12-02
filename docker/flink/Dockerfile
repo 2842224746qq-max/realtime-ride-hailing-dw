@@ -1,0 +1,35 @@
+# 第一阶段：使用 Hadoop 3.4.3 官方镜像提供客户端依赖
+FROM apache/hadoop:3.4.3 AS hadoop
+
+# 第二阶段：构建 Flink 镜像
+FROM flink:1.20.5-scala_2.12-java17
+
+USER root
+
+# 复制 Hadoop 客户端
+COPY --from=hadoop /opt/hadoop /opt/hadoop
+
+# 复制 Flink 配置
+COPY config/flink/flink-conf.yaml /opt/flink/conf/flink-conf.yaml
+COPY config/flink/core-site.xml /opt/flink/conf/core-site.xml
+COPY config/flink/hdfs-site.xml /opt/flink/conf/hdfs-site.xml
+
+# 复制启动脚本
+COPY docker/flink/entrypoint.sh /entrypoint.sh
+
+# 设置权限
+RUN chmod +x /entrypoint.sh \
+    && chmod -R a+rX /opt/hadoop \
+    && chown flink:flink /entrypoint.sh \
+    /opt/flink/conf/flink-conf.yaml \
+    /opt/flink/conf/core-site.xml \
+    /opt/flink/conf/hdfs-site.xml
+
+# Hadoop 环境变量
+ENV HADOOP_HOME=/opt/hadoop
+ENV HADOOP_CONF_DIR=/opt/flink/conf
+
+# 使用自定义入口
+ENTRYPOINT ["/entrypoint.sh"]
+
+USER flink

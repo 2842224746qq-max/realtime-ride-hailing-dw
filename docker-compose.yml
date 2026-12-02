@@ -1,0 +1,155 @@
+
+name: realtime-ride-hailing-dw
+
+services:
+  mysql:
+    image: mysql:8.0.44
+    container_name: ride-hailing-mysql
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:13307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Please set MYSQL_ROOT_PASSWORD in .env}
+      MYSQL_CDC_USER: ${MYSQL_CDC_USER:?Please set MYSQL_CDC_USER in .env}
+      MYSQL_CDC_PASSWORD: ${MYSQL_CDC_PASSWORD:?Please set MYSQL_CDC_PASSWORD in .env}
+      DINKY_DB_USER: ${DINKY_DB_USER:?Please set DINKY_DB_USER in .env}
+      DINKY_DB_PASSWORD: ${DINKY_DB_PASSWORD:?Please set DINKY_DB_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+      - ./docker/mysql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./docker/mysql/z-create-cdc-user.sh:/docker-entrypoint-initdb.d/z-create-cdc-user.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p\"$${MYSQL_ROOT_PASSWORD}\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  dinky:
+    build:
+      context: .
+      dockerfile: docker/dinky/Dockerfile
+    image: ride-hailing-dinky:1.20-1.2.0
+    container_name: ride-hailing-dinky
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8888:8888"
+    environment:
+      DB_ACTIVE: mysql
+      MYSQL_ADDR: mysql:3306
+      MYSQL_DATABASE: dinky
+      MYSQL_USERNAME: ${DINKY_DB_USER:?Please set DINKY_DB_USER in .env}
+      MYSQL_PASSWORD: ${DINKY_DB_PASSWORD:?Please set DINKY_DB_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  master:
+    build:
+      context: .
+      dockerfile: docker/hadoop/Dockerfile
+    image: ride-hailing-hadoop:3.4.3
+    container_name: ride-hailing-namenode
+    hostname: master
+    restart: unless-stopped
+    command: ["hdfs", "namenode"]
+    environment:
+      ENSURE_NAMENODE_DIR: /opt/hadoop/data/namenode
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - namenode-data:/opt/hadoop/data/namenode
+
+  datanode:
+    image: ride-hailing-hadoop:3.4.3
+    container_name: ride-hailing-datanode
+    hostname: datanode
+    restart: unless-stopped
+    command: ["hdfs", "datanode"]
+    environment:
+      TZ: Asia/Shanghai
+    depends_on:
+      - master
+    volumes:
+      - datanode-data:/opt/hadoop/data/datanode
+
+  jobmanager:
+    build:
+      context: .
+      dockerfile: docker/flink/Dockerfile
+    image: ride-hailing-flink:1.20.5
+    container_name: ride-hailing-jobmanager
+    hostname: jobmanager
+    restart: unless-stopped
+    command: ["jobmanager"]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 1600m
+        parallelism.default: 1
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      - master
+      - datanode
+
+  taskmanager:
+    image: ride-hailing-flink:1.20.5
+    container_name: ride-hailing-taskmanager
+    hostname: taskmanager
+    restart: unless-stopped
+    command: ["taskmanager"]
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.memory.process.size: 2048m
+        taskmanager.numberOfTaskSlots: 2
+        parallelism.default: 1
+      TZ: Asia/Shanghai
+    depends_on:
+      - jobmanager
+
+  doris-fe:
+    image: apache/doris:fe-4.1.4
+    container_name: ride-hailing-doris-fe
+    hostname: doris-fe
+    restart: unless-stopped
+    environment:
+      FE_SERVERS: fe1:doris-fe:9010
+      FE_ID: 1
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:18030:8030"
+      - "127.0.0.1:19030:9030"
+    volumes:
+      - doris-fe-meta:/opt/apache-doris/fe/doris-meta
+      - ./config/doris/fe.conf:/opt/apache-doris/fe/conf/fe.conf:ro
+
+  doris-be:
+    image: apache/doris:be-4.1.4
+    container_name: ride-hailing-doris-be
+    hostname: doris-be
+    restart: unless-stopped
+    environment:
+      FE_SERVERS: fe1:doris-fe:9010
+      BE_ADDR: doris-be:9050
+      TZ: Asia/Shanghai
+    depends_on:
+      - doris-fe
+    ports:
+      - "127.0.0.1:18040:8040"
+    volumes:
+      - doris-be-storage:/opt/apache-doris/be/storage
+      - ./config/doris/be.conf:/opt/apache-doris/be/conf/be.conf:ro
+
+volumes:
+  mysql-data:
+  namenode-data:
+  datanode-data:
+  doris-fe-meta:
+  doris-be-storage:

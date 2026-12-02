@@ -1,0 +1,30 @@
+# JobManager 地址：对应 Docker Compose 服务名
+jobmanager.rpc.address: jobmanager
+
+# JobManager 资源
+jobmanager.memory.process.size: 1600m
+
+# TaskManager 资源
+taskmanager.memory.process.size: 2048m
+taskmanager.numberOfTaskSlots: 2
+
+# 默认并行度
+parallelism.default: 1
+
+# 检查点间隔
+execution.checkpointing.interval: 60s
+
+# 检查点模式
+execution.checkpointing.mode: EXACTLY_ONCE
+
+# Web UI 端口
+rest.port: 8081
+
+# JobManager RPC 端口
+jobmanager.rpc.port: 6123
+
+# TaskManager 数据传输端口
+taskmanager.data.port: 6122
+
+# Hadoop 配置目录
+env.hadoop.conf.dir: /opt/flink/conf

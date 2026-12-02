@@ -1,0 +1,49 @@
+
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- HDFS 副本数：单 DataNode 环境设置为 1 -->
+    <property>
+        <name>dfs.replication</name>
+        <value>1</value>
+    </property>
+
+    <!-- NameNode 元数据存储目录 -->
+    <property>
+        <name>dfs.namenode.name.dir</name>
+        <value>file:///opt/hadoop/data/namenode</value>
+    </property>
+
+    <!-- DataNode 数据块存储目录 -->
+    <property>
+        <name>dfs.datanode.data.dir</name>
+        <value>file:///opt/hadoop/data/datanode</value>
+    </property>
+
+    <!-- NameNode Web 管理端口 -->
+    <property>
+        <name>dfs.namenode.http-address</name>
+        <value>master:9870</value>
+    </property>
+
+    <!-- DataNode Web 管理端口 -->
+    <property>
+        <name>dfs.datanode.http.address</name>
+        <value>datanode:9864</value>
+    </property>
+
+    <!-- 允许 DataNode 使用主机名通信 -->
+    <property>
+        <name>dfs.client.use.datanode.hostname</name>
+        <value>true</value>
+    </property>
+
+    <property>
+        <name>dfs.datanode.use.datanode.hostname</name>
+        <value>true</value>
+    </property>
+        <!-- DataNode 向客户端公布的主机名，需与 Compose 服务名一致 -->
+    <property>
+        <name>dfs.datanode.hostname</name>
+        <value>datanode</value>
+    </property>
+</configuration>

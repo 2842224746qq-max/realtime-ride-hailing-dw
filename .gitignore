@@ -1,0 +1,47 @@
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Sensitive files
+secrets/
+*.pem
+*.key
+
+# Database data
+data/
+mysql-data/
+doris-data/
+paimon-data/
+
+# Database backups
+*.sql.gz
+*.dump
+*.bak
+
+# Logs
+*.log
+logs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+
+# Windows / macOS
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Temporary files
+*.tmp
+*.swp
+
+# Large deployment packages
+docker/dinky/dinky-release-1.20-1.2.0.tar.gz
