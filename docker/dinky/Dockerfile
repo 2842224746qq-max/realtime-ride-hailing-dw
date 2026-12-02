@@ -1,4 +1,4 @@
-
+FROM ride-hailing-flink:1.20.5 AS flink-deps
 FROM eclipse-temurin:11-jre
 
 WORKDIR /opt
@@ -11,7 +11,17 @@ RUN mkdir -p /opt/dinky \
        --strip-components=1 \
        -C /opt/dinky \
     && rm /tmp/dinky-release.tar.gz
+COPY --from=flink-deps /opt/flink/lib/ /opt/dinky/extends/flink1.20/flink/
+COPY --from=flink-deps /opt/flink/opt/flink-table-planner_2.12-1.20.5.jar /opt/dinky/extends/flink1.20/flink/
+# 安装 Hadoop 3.4.3 客户端依赖
+COPY --from=flink-deps /opt/hadoop/share/hadoop/client/hadoop-client-api-3.4.3.jar /opt/dinky/extends/flink1.20/flink/
+COPY --from=flink-deps /opt/hadoop/share/hadoop/client/hadoop-client-runtime-3.4.3.jar /opt/dinky/extends/flink1.20/flink/
 
+# 配置 Hadoop 客户端
+COPY config/hadoop/core-site.xml /opt/dinky/config/
+COPY config/hadoop/hdfs-site.xml /opt/dinky/config/
+
+RUN rm -f /opt/dinky/extends/flink1.20/flink/flink-table-planner-loader-*.jar
 # 安装 MySQL JDBC 驱动
 COPY docker/dinky/customJar/mysql-connector-j-26.10.0.jar /opt/dinky/customJar/
 

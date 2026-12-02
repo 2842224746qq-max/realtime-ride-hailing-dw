@@ -9,6 +9,10 @@ USER root
 # 复制 Hadoop 客户端
 COPY --from=hadoop /opt/hadoop /opt/hadoop
 
+# MySQL JDBC 依赖
+COPY docker/dinky/customJar/flink-connector-jdbc-3.4.0-1.20.jar /opt/flink/lib/
+COPY docker/dinky/customJar/mysql-connector-j-26.10.0.jar /opt/flink/lib/
+
 # 复制 Flink 配置
 COPY config/flink/flink-conf.yaml /opt/flink/conf/flink-conf.yaml
 COPY config/flink/core-site.xml /opt/flink/conf/core-site.xml
