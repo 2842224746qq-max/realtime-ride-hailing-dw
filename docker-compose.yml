@@ -1,4 +1,3 @@
-
 name: realtime-ride-hailing-dw
 
 services:
@@ -31,6 +30,8 @@ services:
     build:
       context: .
       dockerfile: docker/dinky/Dockerfile
+      additional_contexts:
+        flink-base: service:jobmanager
     image: ride-hailing-dinky:1.20-1.2.0
     container_name: ride-hailing-dinky
     restart: unless-stopped
@@ -46,6 +47,8 @@ services:
     depends_on:
       mysql:
         condition: service_healthy
+      jobmanager:
+        condition: service_started
 
   master:
     build:
@@ -119,8 +122,11 @@ services:
     container_name: ride-hailing-doris-fe
     hostname: doris-fe
     restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: ${DORIS_FE_IP}
     environment:
-      FE_SERVERS: fe1:doris-fe:9010
+      FE_SERVERS: fe1:${DORIS_FE_IP}:9010
       FE_ID: 1
       TZ: Asia/Shanghai
     ports:
@@ -128,16 +134,19 @@ services:
       - "127.0.0.1:19030:9030"
     volumes:
       - doris-fe-meta:/opt/apache-doris/fe/doris-meta
-      - ./config/doris/fe.conf:/opt/apache-doris/fe/conf/fe.conf:ro
+      - ./config/doris/fe.conf:/opt/apache-doris/fe/conf/fe.conf
 
   doris-be:
     image: apache/doris:be-4.1.4
     container_name: ride-hailing-doris-be
     hostname: doris-be
     restart: unless-stopped
+    networks:
+      default:
+        ipv4_address: ${DORIS_BE_IP}
     environment:
-      FE_SERVERS: fe1:doris-fe:9010
-      BE_ADDR: doris-be:9050
+      FE_SERVERS: fe1:${DORIS_FE_IP}:9010
+      BE_ADDR: ${DORIS_BE_IP}:9050
       TZ: Asia/Shanghai
     depends_on:
       - doris-fe
@@ -145,7 +154,7 @@ services:
       - "127.0.0.1:18040:8040"
     volumes:
       - doris-be-storage:/opt/apache-doris/be/storage
-      - ./config/doris/be.conf:/opt/apache-doris/be/conf/be.conf:ro
+      - ./config/doris/be.conf:/opt/apache-doris/be/conf/be.conf
 
 volumes:
   mysql-data:
@@ -153,3 +162,9 @@ volumes:
   datanode-data:
   doris-fe-meta:
   doris-be-storage:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${DORIS_NETWORK_SUBNET}

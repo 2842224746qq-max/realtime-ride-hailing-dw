@@ -1,4 +1,4 @@
-FROM ride-hailing-flink:1.20.5 AS flink-deps
+FROM flink-base AS flink-deps
 FROM eclipse-temurin:11-jre
 
 WORKDIR /opt
