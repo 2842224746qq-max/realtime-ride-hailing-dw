@@ -8,8 +8,19 @@ RUN curl -fL \
     https://repo.maven.apache.org/maven2/org/apache/paimon/paimon-flink-1.20/1.4.2/paimon-flink-1.20-1.4.2.jar \
     -o /tmp/paimon-flink-1.20-1.4.2.jar
 
-# 第三阶段：构建 Flink 镜像
-FROM flink:1.20.5-scala_2.12-java17
+# 第三阶段：下载 Doris Flink Connector
+FROM curlimages/curl:8.12.1 AS doris
+
+RUN curl -fL -C - \
+    --retry 8 --retry-all-errors --retry-delay 5 \
+    --connect-timeout 30 --max-time 1800 \
+    https://repo.maven.apache.org/maven2/org/apache/doris/flink-doris-connector-1.20/26.3.0/flink-doris-connector-1.20-26.3.0.jar \
+    -o /tmp/flink-doris-connector-1.20-26.3.0.jar \
+    && echo "34eeead8d431b1a8ae02455f7b4fae044af11308  /tmp/flink-doris-connector-1.20-26.3.0.jar" | sha1sum -c -
+
+# 第四阶段：构建 Flink 镜像
+
+FROM flink:1.20.5-scala_2.12-java11
 
 USER root
 
@@ -18,6 +29,9 @@ COPY --from=hadoop /opt/hadoop /opt/hadoop
 
 # 安装 Paimon Connector
 COPY --from=paimon /tmp/paimon-flink-1.20-1.4.2.jar /opt/flink/lib/
+
+# 安装 Doris Flink Connector
+COPY --from=doris /tmp/flink-doris-connector-1.20-26.3.0.jar /opt/flink/lib/
 
 # MySQL JDBC 依赖
 COPY docker/dinky/customJar/flink-connector-jdbc-3.4.0-1.20.jar /opt/flink/lib/

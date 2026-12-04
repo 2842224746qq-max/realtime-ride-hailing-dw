@@ -47,3 +47,6 @@ desktop.ini
 docker/dinky/dinky-release-1.20-1.2.0.tar.gz
 # Original unmasked source data
 /sql/00_source/02_trip.sql
+
+# Generated SQL containing deployment credentials
+/runtime/

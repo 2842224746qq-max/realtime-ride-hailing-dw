@@ -1,6 +1,6 @@
 CREATE CATALOG  paimon_catalog WITH (
     'type'='paimon',
-    'warehouse'='hdfs://master:9000/data/paimon'
+    'warehouse'='${PAIMON_WAREHOUSE}'
 );
 
 USE CATALOG paimon_catalog;
@@ -44,11 +44,10 @@ CREATE TEMPORARY TABLE IF NOT EXISTS dws.dws_order_wide (
     PRIMARY KEY (order_id) NOT ENFORCED
 ) WITH (
   'connector' = 'doris',
-  'fenodes' = 'master:8034',
-  'benodes' = 'master:8041',
+  'fenodes' = '${DORIS_FLINK_HOST}:${DORIS_HTTP_PORT}',
   'table.identifier' = 'dws.dws_order_wide',
-  'username' = 'root',
-  'password' = '123456',
+  'username' = '${DORIS_FE_USER}',
+  'password' = '${DORIS_FE_PASSWORD}',
   'sink.label-prefix' = 'doris_label'
 );
 

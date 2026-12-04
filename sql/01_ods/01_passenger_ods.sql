@@ -1,7 +1,7 @@
 -- 创建paimon catalog
 CREATE CATALOG paimon_catalog WITH (
     'type'='paimon',
-    'warehouse'='hdfs://master:9000/data/paimon'
+    'warehouse'='${PAIMON_WAREHOUSE}'
 );
 
 -- 切换catalog
@@ -17,11 +17,11 @@ CREATE TEMPORARY TABLE ods.passenger_cdc (
     PRIMARY KEY ( `passenger_id` ) NOT ENFORCED
 ) WITH (
   'connector' = 'mysql-cdc', -- 只能用于读取数据
-  'hostname' = 'master',
-  'port' = '3306',
-  'username' = 'root',
-  'password' = '123456',
-  'database-name' = 'trip',
+  'hostname' = '${MYSQL_HOST}',
+  'port' = '${MYSQL_PORT}',
+  'username' = '${MYSQL_CDC_USER}',
+  'password' = '${MYSQL_CDC_PASSWORD}',
+  'database-name' = '${MYSQL_DATABASE}',
   'table-name' = 'passenger'
 );
 

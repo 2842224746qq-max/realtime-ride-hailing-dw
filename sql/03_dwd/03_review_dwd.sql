@@ -4,7 +4,7 @@
 -- 前置条件：对应的 ODS 表已存在并持续采集数据。
 CREATE CATALOG paimon_catalog WITH (
     'type'='paimon',
-    'warehouse'='hdfs://master:9000/data/paimon'
+    'warehouse'='${PAIMON_WAREHOUSE}'
 );
 
 USE CATALOG paimon_catalog;
