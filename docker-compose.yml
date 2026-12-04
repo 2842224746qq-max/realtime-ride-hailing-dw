@@ -60,7 +60,7 @@ services:
     restart: unless-stopped
     command: ["hdfs", "namenode"]
     environment:
-      ENSURE_NAMENODE_DIR: /opt/hadoop/data/namenode
+      ENSURE_NAMENODE_DIR: /opt/hadoop/data/namenode/current
       TZ: Asia/Shanghai
     ports:
       - "127.0.0.1:9870:9870"
