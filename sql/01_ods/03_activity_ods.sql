@@ -6,6 +6,7 @@ CREATE CATALOG paimon_catalog WITH (
 
 -- 切换catalog
 USE CATALOG paimon_catalog;
+CREATE DATABASE IF NOT EXISTS ods;
 
 -- 1、创建flinkcdc source表
 CREATE TEMPORARY TABLE ods.activity_cdc (
