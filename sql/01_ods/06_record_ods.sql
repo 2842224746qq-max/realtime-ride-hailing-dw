@@ -16,8 +16,8 @@ CREATE TEMPORARY TABLE ods.record_cdc (
     `prize_id` BIGINT NOT NULL COMMENT '券ID',
     `order_id` BIGINT NOT NULL COMMENT '订单ID (外键，关联订单表)',
     `money` DECIMAL(16,2) COMMENT '券金额',
-    `record_status` INT COMMENT '券状态 1 发放  2 核销',
-    `is_delete` INT COMMENT ' 0-1',
+    `record_status` TINYINT COMMENT '券状态 1 发放  2 核销',
+    `is_delete` TINYINT COMMENT ' 0-1',
     `gmt_create` TIMESTAMP NOT NULL,
     `gmt_modified` TIMESTAMP NOT NULL,
     PRIMARY KEY ( `record_id` ) NOT ENFORCED
@@ -39,8 +39,8 @@ CREATE TABLE if not exists ods.ods_record (
     `prize_id` BIGINT NOT NULL COMMENT '券ID',
     `order_id` BIGINT NOT NULL COMMENT '订单ID (外键，关联订单表)',
     `money` DECIMAL(16,2) COMMENT '券金额',
-    `record_status` INT COMMENT '券状态 1 发放  2 核销',
-    `is_delete` INT COMMENT ' 0-1',
+    `record_status` TINYINT COMMENT '券状态 1 发放  2 核销',
+    `is_delete` TINYINT COMMENT ' 0-1',
     `gmt_create` TIMESTAMP NOT NULL,
     `gmt_modified` TIMESTAMP NOT NULL,
     PRIMARY KEY ( `record_id` ) NOT ENFORCED

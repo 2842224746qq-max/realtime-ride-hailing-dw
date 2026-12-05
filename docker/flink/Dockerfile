@@ -18,8 +18,21 @@ RUN curl -fL -C - \
     -o /tmp/flink-doris-connector-1.20-26.3.0.jar \
     && echo "34eeead8d431b1a8ae02455f7b4fae044af11308  /tmp/flink-doris-connector-1.20-26.3.0.jar" | sha1sum -c -
 
-# 第四阶段：构建 Flink 镜像
+# 第四阶段：下载 MySQL CDC Connector 和兼容的 JDBC Driver
+FROM curlimages/curl:8.12.1 AS mysql-cdc
 
+RUN curl -fL --retry 8 --retry-all-errors --retry-delay 5 \
+    --connect-timeout 30 --max-time 1800 \
+    https://repo.maven.apache.org/maven2/org/apache/flink/flink-sql-connector-mysql-cdc/3.7.0-1.20/flink-sql-connector-mysql-cdc-3.7.0-1.20.jar \
+    -o /tmp/flink-sql-connector-mysql-cdc-3.7.0-1.20.jar \
+    && echo "d144a5d29b21d20669196b596f7a8f744a8fb508  /tmp/flink-sql-connector-mysql-cdc-3.7.0-1.20.jar" | sha1sum -c - \
+    && curl -fL --retry 8 --retry-all-errors --retry-delay 5 \
+    --connect-timeout 30 --max-time 1800 \
+    https://repo.maven.apache.org/maven2/mysql/mysql-connector-java/8.0.27/mysql-connector-java-8.0.27.jar \
+    -o /tmp/mysql-connector-java-8.0.27.jar \
+    && echo "f1da9f10a3de6348725a413304aab6d0aa04f923  /tmp/mysql-connector-java-8.0.27.jar" | sha1sum -c -
+
+# 第五阶段：构建 Flink 镜像
 FROM flink:1.20.5-scala_2.12-java11
 
 USER root
@@ -33,9 +46,10 @@ COPY --from=paimon /tmp/paimon-flink-1.20-1.4.2.jar /opt/flink/lib/
 # 安装 Doris Flink Connector
 COPY --from=doris /tmp/flink-doris-connector-1.20-26.3.0.jar /opt/flink/lib/
 
-# MySQL JDBC 依赖
+# MySQL CDC Connector 和 JDBC 依赖
+COPY --from=mysql-cdc /tmp/flink-sql-connector-mysql-cdc-3.7.0-1.20.jar /opt/flink/lib/
+COPY --from=mysql-cdc /tmp/mysql-connector-java-8.0.27.jar /opt/flink/lib/
 COPY docker/dinky/customJar/flink-connector-jdbc-3.4.0-1.20.jar /opt/flink/lib/
-COPY docker/dinky/customJar/mysql-connector-j-26.10.0.jar /opt/flink/lib/
 
 # 复制 Flink 配置
 COPY config/flink/flink-conf.yaml /opt/flink/conf/flink-conf.yaml

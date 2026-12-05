@@ -16,7 +16,7 @@ CREATE TEMPORARY TABLE ods.complaint_cdc (
     `driver_id` BIGINT NOT NULL COMMENT '司机ID (外键，关联司机表)',
     `complaint_type` STRING NOT NULL COMMENT '投诉类型',
     `description` STRING COMMENT '投诉描述',
-    `status` INT COMMENT '投诉状态',
+    `status` TINYINT COMMENT '投诉状态',
     `timestamp` TIMESTAMP NOT NULL COMMENT '投诉时间',
     PRIMARY KEY ( `complaint_id` ) NOT ENFORCED
 ) WITH (
@@ -37,7 +37,7 @@ CREATE TABLE if not exists ods.ods_complaint (
     `driver_id` BIGINT NOT NULL COMMENT '司机ID (外键，关联司机表)',
     `complaint_type` STRING NOT NULL COMMENT '投诉类型',
     `description` STRING COMMENT '投诉描述',
-    `status` INT COMMENT '投诉状态',
+    `status` TINYINT COMMENT '投诉状态',
     `timestamp` TIMESTAMP NOT NULL COMMENT '投诉时间',
     PRIMARY KEY ( `complaint_id` ) NOT ENFORCED
 ) COMMENT '投诉表';
